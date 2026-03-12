@@ -1,5 +1,6 @@
 package es.fplumara.dam1.alumnos;
 
+import es.fplumara.dam1.alumnos.controller.AlumnoController;
 import es.fplumara.dam1.alumnos.model.Alumno;
 import es.fplumara.dam1.alumnos.repository.AlumnoRepository;
 import es.fplumara.dam1.alumnos.repository.AlumnoRepositoryInMemory;
@@ -8,37 +9,63 @@ import es.fplumara.dam1.alumnos.service.AlumnoServiceImpl;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
 
-        AlumnoRepository repo = new AlumnoRepositoryInMemory();
-        repo.initSchema();
-        AlumnoService service = new AlumnoServiceImpl(repo);
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080),0);
+
+        // ALUMNOS
+        AlumnoRepository alumnoRepo = new AlumnoRepositoryMySQL();
+        alumnoRepo.initSchema();
+
+        AlumnoService alumnoService = new AlumnoServiceImpl(alumnoRepo);
+
+        AlumnoController alumnoController = new AlumnoController(alumnoService);
+
+        server.createContext("/alumnos", alumnoController::listadoAlumnos);
 
 
-        Alumno a1 = new Alumno(null, "John", "Doe", 2015);
-        Alumno a2 = new Alumno(null, "Jane", "Doe", 2018);
-        Alumno a3 = new Alumno(null, "Tim", "Roe", 2016);
+        // CURSOS
+        CursoRepository cursoRepo = new CursoRepositoryMySQL();
 
-        service.crearAlumno(a1);
-        service.crearAlumno(a2);
-        service.crearAlumno(a3);
+        CursoService cursoService = new CursoServiceImpl(cursoRepo);
 
-        System.out.println("=== LISTA DE ALUMNOS ===");
-        service.getAlumnos().forEach(a ->
-                System.out.println(a.getId() + " -> " + a.getNombre() + " " + a.getApellidos() + " (" + a.getAnioNacimiento() + ")")
-        );
+        CursoController cursoController = new CursoController(cursoService);
 
-        System.out.println("\n=== BUSCAR ALUMNO ID 2 ===");
-        Alumno buscado = service.getAlumno(2);
-        System.out.println(buscado.getId() + " -> " + buscado.getNombre() + " " + buscado.getApellidos());
+        server.createContext("/cursos", cursoController::listarCursosActivos);
 
-        System.out.println("\n=== MODIFICAR ALUMNO ID 2 ===");
-        Alumno modificado = new Alumno(2, "Jane", "Doe", 2009); // ejemplo: cambia año
-        service.modificarAlumno(modificado);
 
-        System.out.println("\n=== LISTA TRAS MODIFICAR ===");
-        service.getAlumnos().forEach(a ->
-                System.out.println(a.getId() + " -> " + a.getNombre() + " " + a.getApellidos() + " (" + a.getAnioNacimiento() + ")")
-        );
+        server.start();
+
+        System.out.println("Servidor iniciado en http://localhost:8080");
     }
 }
+
+/* public static void main(String[] args) throws Exception {
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080),0);
+
+        // ALUMNOS
+        AlumnoRepository alumnoRepo = new AlumnoRepositoryMySQL();
+        alumnoRepo.initSchema();
+
+        AlumnoService alumnoService = new AlumnoServiceImpl(alumnoRepo);
+
+        AlumnoController alumnoController = new AlumnoController(alumnoService);
+
+        server.createContext("/alumnos", alumnoController::listadoAlumnos);
+
+
+        // CURSOS
+        CursoRepository cursoRepo = new CursoRepositoryMySQL();
+
+        CursoService cursoService = new CursoServiceImpl(cursoRepo);
+
+        CursoController cursoController = new CursoController(cursoService);
+
+        server.createContext("/cursos", cursoController::listarCursosActivos);
+
+
+        server.start();
+
+        System.out.println("Servidor iniciado en http://localhost:8080");
+    }

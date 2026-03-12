@@ -1,0 +1,12 @@
+CREATE TABLE alumno(
+id INT AUTO_INCREMENT PRIMARY KEY,
+nombre VARCHAR(100),
+apellidos VARCHAR(100),
+anio_nacimiento INT
+);
+
+CREATE TABLE curso(
+id INT AUTO_INCREMENT PRIMARY KEY,
+ activo BOOLEAN,
+ nombre VARCHAR(100)
+);
